@@ -1,0 +1,46 @@
+# Once a day, compares release downloads, stars and forks with the last check and
+# comments on the "Usage tracker" issue when any went up. The app itself reports nothing.
+name: Usage tracker
+on:
+  schedule:
+    - cron: "17 14 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: usage-tracker
+jobs:
+  check:
+    if: github.repository == 'aaf091/bt-speaker-sync'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - name: Compare with the last check
+        run: |
+          set -euo pipefail
+          downloads=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].assets[].download_count' | awk '{s+=$1} END {print s+0}')
+          read -r stars forks < <(gh api "repos/$GH_REPO" --jq '"\(.stargazers_count) \(.forks_count)"')
+          printf 'Downloads: %s\nStars: %s\nForks: %s\n\nUpdated by the daily usage check. New activity is posted as a comment.\n' \
+            "$downloads" "$stars" "$forks" > body.md
+
+          issue=$(gh issue list --label usage-tracker --state all --limit 1 --json number --jq '.[0].number // empty')
+          if [ -z "$issue" ]; then
+            gh label create usage-tracker --description "Daily usage check" --force
+            gh issue create --title "Usage tracker" --label usage-tracker --assignee "$OWNER" --body-file body.md
+            exit 0
+          fi
+
+          old=$(gh issue view "$issue" --json body --jq .body | tr -d '\r')
+          news=""
+          for item in "Downloads $downloads" "Stars $stars" "Forks $forks"; do
+            read -r name now <<< "$item"
+            before=$(sed -n "s/^$name: \([0-9][0-9]*\)$/\1/p" <<< "$old" | head -1)
+            if [ "$now" -gt "${before:-0}" ]; then news+="- $name: ${before:-0} → $now"$'\n'; fi
+          done
+          gh issue edit "$issue" --body-file body.md
+          if [ -n "$news" ]; then
+            gh issue comment "$issue" --body "@$OWNER new activity since the last check:"$'\n\n'"$news"
+          fi
