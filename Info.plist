@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Speaker Sync</string>
+<key>CFBundleDisplayName</key><string>Speaker Sync</string>
+<key>CFBundleIdentifier</key><string>local.speakersync</string>
+<key>CFBundleExecutable</key><string>SpeakerSync</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>14.4</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.music</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSAudioCaptureUsageDescription</key><string>Speaker Sync sends your Mac's sound to both speakers. Nothing is recorded or saved.</string>
+<key>NSMicrophoneUsageDescription</key><string>Auto-sync listens for test chirps to line up your speakers. The recording stays in memory and is discarded.</string>
+</dict></plist>
